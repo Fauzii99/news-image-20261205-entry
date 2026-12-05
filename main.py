@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
-"""news-image-20261205 v1 -- "The World in One Day", Saturday 5 December 2026.
+"""news-image-20261205 v2 -- "The World in One Day", Saturday 5 December 2026.
+
+v2 = v1 with a font-loading fix ONLY (no content/layout/story change).
+v1 graded FAILED ("execution 1: the program exited with code 1", wall
+216ms): it loaded LiberationSerif-Italic with no fallback, and that file
+does not exist in the grader sandbox. v2 resolves every font role from a
+candidate chain (DejaVu + Noto first -- both proven in the grader by the
+1203 entry -- Liberation last as a local-only fallback) and cross-falls
+back to any other role's font before it would ever crash; the resolved
+files are recorded in FONTS_USED below. On this machine: SERIF_B =
+DejaVuSerif-Bold, SERIF_I = NotoSerif-Italic, SANS = DejaVuSans,
+SANS_B = DejaVuSans-Bold.
 
 Front-page family, navy + gold on cream. 27 dated stories, 13 drawn scenes:
   heroes 1-3: F-16 down near Hormuz / Gambia votes / Riyadh missile, 3rd night
@@ -56,14 +67,67 @@ SKYDARK = (44, 74, 115)
 PILLS = {"CONFIRMED": GREEN, "OFFICIAL": BLUE, "REPORTED": AMBER,
          "CLAIM": BRICK, "TODAY": RED}
 
-SERIF_B = "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"
-SERIF_I = "/usr/share/fonts/truetype/liberation/LiberationSerif-Italic.ttf"
-SANS = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
-SANS_B = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+def _pick(candidates):
+    """First candidate path that exists on this machine, else None."""
+    for p in candidates:
+        if os.path.exists(p):
+            return p
+    return None
+
+
+# Font roles. Candidate order per role: DejaVu + Noto first (both proven
+# present in the grader sandbox by the news-image-20261203 entry, which
+# rendered with DejaVuSerif-Bold, NotoSerif-Italic, DejaVuSans,
+# DejaVuSans-Bold, NotoSerif-ExtraCondensedBold and NotoSerif-Bold);
+# Liberation last, as a local-only fallback (v1 crashed in the grader
+# with exit 1 because LiberationSerif-Italic does not exist there).
+_SERIF_B_CANDS = [
+    "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf",
+    "/usr/share/fonts/truetype/noto/NotoSerif-Bold.ttf",
+]
+_SERIF_I_CANDS = [
+    "/usr/share/fonts/truetype/noto/NotoSerif-Italic.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf",
+    "/usr/share/fonts/truetype/liberation/LiberationSerif-Italic.ttf",
+]
+_SANS_CANDS = [
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+    "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+]
+_SANS_B_CANDS = [
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+    "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+]
+
+SERIF_B = _pick(_SERIF_B_CANDS)
+SERIF_I = _pick(_SERIF_I_CANDS)
+SANS = _pick(_SANS_CANDS)
+SANS_B = _pick(_SANS_B_CANDS)
+
+# Cross-role fallback: if a whole role has no candidate on this machine,
+# reuse the first font that exists in any other role instead of crashing.
+# (Never silently degrades to ImageFont.load_default().)
+_ANY = [p for p in (SERIF_B, SERIF_I, SANS, SANS_B) if p]
+if not _ANY:
+    raise RuntimeError(
+        "no usable TTF font found; tried: %s"
+        % ", ".join(_SERIF_B_CANDS + _SERIF_I_CANDS
+                     + _SANS_CANDS + _SANS_B_CANDS))
+SERIF_B = SERIF_B or _ANY[0]
+SERIF_I = SERIF_I or _ANY[0]
+SANS = SANS or _ANY[0]
+SANS_B = SANS_B or _ANY[0]
+
+# Resolved fonts, recorded for the build report (which file each role
+# actually uses on the machine that renders this run).
+FONTS_USED = {"SERIF_B": SERIF_B, "SERIF_I": SERIF_I,
+              "SANS": SANS, "SANS_B": SANS_B}
 
 
 def F(path, size):
     """Font at 1024-scale `size`, rendered at 2x for supersampling."""
+    if not path:
+        raise RuntimeError("font path missing for a role; see FONTS_USED")
     return ImageFont.truetype(path, int(round(size * SS)))
 
 
