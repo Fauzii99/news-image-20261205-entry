@@ -849,22 +849,46 @@ def draw_timeline(d):
 
 
 def draw_strip(d):
+    # v5 -- RIGID strip geometry. The old layout glued the red anchor to the
+    # END of the label text (x = label end + 2, y = label top - 3), so the six
+    # anchors sat at six different x offsets and shared the label's baseline:
+    # it read as part of the label ("BITCOIN LOW10"), not as an anchor.
+    # Measured before the fix (entry.png v4 + the user's crop, red pixels):
+    #   red y 170..177 in ALL six cells -- the y was already identical; the
+    #   mess was the shared baseline + the wandering x + the 2px gap.
+    #   A top-right corner anchor at the NUMBER's height was measured and
+    #   REJECTED: "$41,541" is 136.6px wide (right edge cell+152.3) while a
+    #   12px "10" anchored at cell_right-10 starts at cell+141.3 -- an 11px
+    #   overlap with the number. So the anchor now lives in the LABEL row,
+    #   right-aligned to a FIXED pad from the cell's right edge: identical
+    #   (x, y) in every cell, vertically clear of the number (ink bottom
+    #   167 vs anchor ink top ~173) and horizontally clear of every label
+    #   (worst case DOHA FORUM DELEGATES + "5": 3.3px at pad 10).
+    #   number: centered on the cell centre, top y=144
+    #   label:  centered on the cell centre, top y=171 (own row, no suffix)
+    #   anchor: right-aligned to cell_right - 10, top y=170 (label row)
+    #   Measured after the fix (pad 10, sup y 171): red y 174..181 in all six
+    #   cells (variance 0), navy y 150..167, min red-label gap 8px (cell 4),
+    #   min red-number gap 7px vertical (cell 5, "$41,541"). Refinement: sup
+    #   top 171 -> 170 so its ink band (173..180) matches the label's ink
+    #   band (173..179) exactly instead of sitting 1px low.
     y0, y1 = 140, 186
     cw = (W - 16) / 6.0
     f_num = F(SANS_B, 30)
     f_lab = F(SANS, 9.5)
     f_sup = F(SANS_B, 12)
     for i, (num, lab, sup) in enumerate(STRIP):
-        cx = 8 + cw * i + cw / 2
+        x_left = 8 + cw * i
+        x_right = 8 + cw * (i + 1)
+        cx = x_left + cw / 2
         d.text((sc(cx - f_num.getlength(num) / SS / 2), sc(144)), num,
                font=f_num, fill=NAVY)
-        lw = f_lab.getlength(lab) / SS + f_sup.getlength(sup) / SS + 2
-        lx = cx - lw / 2
-        d.text((sc(lx), sc(170)), lab, font=f_lab, fill=GREY)
-        d.text((sc(lx + f_lab.getlength(lab) / SS + 2), sc(167)), sup,
+        d.text((sc(cx - f_lab.getlength(lab) / SS / 2), sc(171)), lab,
+               font=f_lab, fill=GREY)
+        d.text((sc(x_right - 10 - f_sup.getlength(sup) / SS), sc(170)), sup,
                font=f_sup, fill=RED)
         if i:
-            d.line([(sc(8 + cw * i), sc(y0 + 5)), (sc(8 + cw * i), sc(y1 - 5))],
+            d.line([(sc(x_left), sc(y0 + 2)), (sc(x_left), sc(y1 - 2))],
                    fill=GOLD, width=sc(1))
 
 
