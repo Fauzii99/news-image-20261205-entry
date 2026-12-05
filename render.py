@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
-"""news-image-20261205 v7 — "The World in One Day", Saturday 5 December 2026.
-v7 changes (spec-v7.md, from audit-v7.md): F1 fixed to 2026 (Hadjar pole
-1:23.956, Antonelli 2nd + champion — v6 showed the 2025 result); Ukraine
-power cuts + Zaporizhzhia blackout No. 28 merged into card 5 (was missing);
-Bitcoin low fixed to $41,541 overnight, ~17% (the v6 low, time and
-percentage were all wrong); Reko Diq "before dawn Sat" + 950 rescued (the
-v6 day was wrong); Kherson strip cell (4 Dec fact) replaced by Zaporizhzhia;
-the Friday-close + EU index items (4 Dec) replaced by Doha Forum + M6.1 quake;
-4-across kept; navy masthead band; region tags in index; map = scene pins
-only (11, was 29 markers); scenes redrawn (Gambia hand+marble, Fort Hood
-courthouse+sunset+flag, Doha skyline, Kaniv dam, single F-16).
-Fact-check sheet: factcheck-v7.md. main.py (stdlib-only copier) untouched.
+"""news-image-20261205 v8 FINAL — "The World in One Day", Saturday 5 December 2026.
+v8 changes (spec-v8.md, from research-v8-final.md): masthead hierarchy
+FLIPPED — giant date (44px serif bold, cap height 33px) in a full-width
+navy band, title shrunk to small gold caps (the v7 date was 11px cap and
+illegible at 300px while the generic title was 46px; top 1-2 measure 32px
+date / ~9px title caps). Second data chips on 3 heroes + Kyiv + Bitcoin +
+Reko Diq (chips survive at 300px, body text does not; hero chip2 is 20px
+(16px for Fort Hood) because a 28px second chip cannot share the 330px
+scene width with chip1 — measured 190+295px). Fujian moved from DATE CHECK
+to index item 30 (toll confirmed Saturday — a 5 Dec story). DATE CHECK
+header clarified ("EXCLUDED, NOT 5 DEC:"). Index now 3 columns, 19 items
+(12-30) = 30 numbered stories; per-item sources dropped (a 200px column
+cannot hold tag + title + source — measured; #3 does the same). Man Utd
+kick-off moved to 16:35 (verified Flashscore/talkSPORT/Reuters). Fort Hood
+still DIARY (19:00 UTC), SpaceX still "targets" (19:48 UTC), Gambia
+results Sunday. All v7 verified facts kept. main.py untouched.
 Deterministic: fixed palette, no timestamps, no randomness.
 """
 import hashlib
@@ -129,6 +133,16 @@ def draw_pill(d, x_right, y, text, color):
     _text(d, x0 + 6, y + 2.5, text, f, WHITE)
     return x0
 
+def draw_chip_right(d, x_right, y, text, size=13, color=NAVY, fg=WHITE):
+    """Right-aligned chip (navy lozenge), size px bold, height size+12."""
+    f = F(SANS_B, size)
+    twd = _tw(f, text)
+    h = size + 12
+    x0 = x_right - twd - 16
+    _rect(d, (x0, y, x_right, y + h), color)
+    _text(d, x0 + 8, y + 6, text, f, fg)
+    return x0
+
 PILL_COLORS = {"CONFIRMED": GREEN, "OFFICIAL": NAVY, "REPORTED": ORANGE,
                "CLAIM": RED, "DIARY": GREY}
 
@@ -223,7 +237,9 @@ def scene_forthood(d, w, h):
 def scene_riyadh_hero(d, w, h):
     """NEW v6 hero 1: night skyline + missile arc + interception burst."""
     _vgrad(d, w, h, (10, 20, 44), (30, 50, 90))
-    _ell(d, (52, 22, 78, 48), (240, 236, 210))                       # moon
+    # v8: moon moved top-right — the top-left corner now holds hero chip2
+    # ("MISSILE + DRONE"), and the moon would sit behind it.
+    _ell(d, (288, 16, 314, 42), (240, 236, 210))                     # moon
     for sx, sy in ((120, 18), (170, 34), (210, 14), (260, 26), (300, 44),
                    (90, 44), (150, 52), (230, 58)):
         _ell(d, (sx, sy, sx + 3, sy + 3), WHITE)                     # stars
@@ -400,7 +416,9 @@ def scene_bolivia(d, w, h):
 
 # ------------------------------------------------------------------ data ---
 HEROES = [
-    dict(n=1, scene="riyadh", badge="1", chip="3RD NIGHT", pill="CONFIRMED",
+    dict(n=1, scene="riyadh", badge="1", chip="3RD NIGHT",
+         chip2="MISSILE + DRONE", chip2_size=20, chip2_pos="topleft",
+         pill="CONFIRMED",
          kicker="SAUDI ARABIA · MISSILE DEFENCE",
          headline="Riyadh downs Houthi missile, third night",
          body=("Air defences destroyed a Houthi ballistic missile aimed at "
@@ -409,14 +427,18 @@ HEROES = [
          why=("The Iran war's spillover keeps reaching Gulf capitals while "
               "Hormuz shipping runs under threat."),
          source="Reuters", region="Asia"),
-    dict(n=2, scene="gambia", badge="2", chip="1.15M VOTE", pill="OFFICIAL",
+    dict(n=2, scene="gambia", badge="2", chip="1.15M VOTE",
+         chip2="7 CANDIDATES", chip2_size=20, chip2_pos="topleft",
+         pill="OFFICIAL",
          kicker="THE GAMBIA · ELECTION",
          headline="Gambia votes; Barrow eyes a third term",
          body=("Polls open 08:00–17:00 GMT; 1,773 stations, 7 candidates, "
                "1.15m voters; Barrow faces Darboe; results due Sunday."),
          why="Marble-ballot vote tests the country's young democracy.",
          source="IEC · AP", region="Africa"),
-    dict(n=3, scene="forthood", badge="3", chip="1 P.M. CT", pill="OFFICIAL",
+    dict(n=3, scene="forthood", badge="3", chip="1 P.M. CT",
+         chip2="FIRST IN 65 YRS", chip2_size=16, chip2_pos="topcenter",
+         pill="OFFICIAL",
          kicker="UNITED STATES · MILITARY JUSTICE",
          headline="Fort Hood set for first execution since 1961",
          body=("SCOTUS denied a final stay Friday; ex-Maj. Nidal Hasan "
@@ -434,13 +456,15 @@ CARDS = [
          body=("Metreweli: 1.6m casualties, 50,000 a month; war now longer "
                "than WWI."),
          source="gov.uk · CNN", region="Asia"),
-    dict(n=5, scene="kyiv", chip="4 KILLED", pill="CONFIRMED",
+    dict(n=5, scene="kyiv", chip="4 KILLED", chip2="25 CRUISE MISSILES",
+         chip2_pos="topright", pill="CONFIRMED",
          kicker="UKRAINE · WAR & ENERGY",
          headline="Missiles hit Kyiv dam as power cuts bite",
          body=("123 drones, 25 cruise + ballistic missiles; 4 killed. "
                "All-day cuts; ZNPP blackout 28."),
          source="Reuters", region="Europe"),
-    dict(n=6, scene="mine", chip="HOSTAGES", pill="REPORTED",
+    dict(n=6, scene="mine", chip="HOSTAGES", chip2="950 RESCUED",
+         chip2_pos="topcenter", pill="REPORTED",
          kicker="PAKISTAN · HOSTAGES",
          headline="Militants seize hostages at Reko Diq mine",
          body=("BLF stormed the mine before dawn Sat; 5 killed, ~24 "
@@ -452,7 +476,8 @@ CARDS = [
          body=("All scheduled flights halted Dec 5–10; cash crisis, fuel "
                "costs doubled."),
          source="Reuters", region="Asia"),
-    dict(n=8, scene="bitcoin", chip="−17%", pill="CONFIRMED",
+    dict(n=8, scene="bitcoin", chip="−17%", chip2="$3.6BN LIQUIDATED",
+         chip2_pos="topleft", pill="CONFIRMED",
          kicker="MARKETS · CRYPTO",
          headline="Bitcoin crash deepens to about $41,500",
          body=("Flash crash to $41,541 overnight, down ~17% in 24h; $3.6bn "
@@ -478,47 +503,35 @@ CARDS = [
          source="Infobae · Reuters", region="S America"),
 ]
 
-# Index items (numbers 12+ assigned in list order). v7: no map dots any
-# more (map = scene pins only, S12) — the "dot" field is gone. Chess is
-# EUROPE (Geneva, S7); the Friday-close + EU items (4 Dec facts, K6/S1)
-# are out, replaced by Doha Forum + M6.1 quake.
+# Index items (numbers 12+ assigned in list order). v8: 19 items, 3
+# columns, short topic titles (measured to fit a 200px column with the
+# region tag + number — max 190px). Per-item sources DROPPED: tag + title
+# + source cannot fit 200px (measured); #3 does the same. Every story is
+# still sourced in heroes/cards (source + pill) and the SOURCES footer line.
+# Chess is EUROPE (Geneva). Fujian is item 30 (toll confirmed Sat — a 5 Dec
+# story, verified Reuters/Xinhua/CCTV: 26 dead, 22 at scene + 4 in hospital,
+# fire 23:50 Fri, out Sat morning). Man Utd kick-off moved to 16:35
+# (verified Flashscore/talkSPORT/Reuters; match just started, no result).
 INDEX = [
-    dict(key="gaza",    title="12 camps flooded; WHO warns meningitis",
-         source="Gaza Media", pill="CONFIRMED", region="Asia"),
-    dict(key="venezuela", title="González, Machado at Guanare rally",
-         source="AP", pill="REPORTED", region="S America"),
-    dict(key="meloni",  title="Meloni keynotes Atreju rally, Rome",
-         source="Guardian", pill="CONFIRMED", region="Europe"),
-    dict(key="putinmodi", title="Putin–Modi deals, day two in Delhi",
-         source="Reuters", pill="CONFIRMED", region="Asia"),
-    dict(key="chelsea", title="Chelsea beat Liverpool 3-0; Caicedo 17'",
-         source="Sky", pill="CONFIRMED", region="Europe"),
-    dict(key="wbbl",    title="Sixers win WBBL by 1 wicket, 1 ball left",
-         source="Cricinfo", pill="CONFIRMED", region="Oceania"),
-    dict(key="plateau", title="Plateau attacks kill 30+; 1,000+ homes burnt",
-         source="Reuters", pill="REPORTED", region="Africa"),
-    dict(key="spacex",  title="SpaceX targets Falcon 9 NROL-132 launch",
-         source="SpaceX", pill="OFFICIAL", region="N America"),
-    dict(key="uefa",    title="8 WWC deciders; 7 spots at stake",
-         source="UEFA", pill="OFFICIAL", region="Europe"),
-    dict(key="chess",   title="Chess rest day in Geneva; Sindarov leads 5.5–3.5",
-         source="FIDE", pill="OFFICIAL", region="Europe"),
-    dict(key="soilday", title="World Soil Day marks soil health",
-         source="UN", pill="OFFICIAL", region="N America"),
-    dict(key="dohaforum", title="Doha Forum opens; Guterres receives award",
-         source="Doha Forum", pill="OFFICIAL", region="Asia"),
-    dict(key="quake",   title="M6.1 quake, East Pacific Rise; no damage",
-         source="USGS", pill="OFFICIAL", region="Oceania"),
-    dict(key="f1",      title="Hadjar's shock maiden F1 pole, 1:23.956; Antonelli 2nd",
-         source="F1", pill="CONFIRMED", region="Asia"),
-    dict(key="kzn",     title="KZN coast warned of 4–6m waves Sat",
-         source="ANA", pill="CONFIRMED", region="Africa"),
-    dict(key="nz",      title="NZ recount confirms Labour win",
-         source="Reuters", pill="OFFICIAL", region="Oceania"),
-    dict(key="manutd",  title="Man Utd–Coventry delayed by bus protest",
-         source="Reuters", pill="CONFIRMED", region="Europe"),
-    dict(key="ioc",     title="IOC approves $1.8bn package incl. ammonia plant",
-         source="Reuters", pill="CONFIRMED", region="Asia"),
+    dict(key="gaza",    title="Camps flooded; WHO warning", region="Asia"),
+    dict(key="venezuela", title="González, Machado rally", region="S America"),
+    dict(key="meloni",  title="Meloni keynotes Atreju", region="Europe"),
+    dict(key="putinmodi", title="Putin–Modi deals, day 2", region="Asia"),
+    dict(key="chelsea", title="Chelsea beat Liverpool 3-0", region="Europe"),
+    dict(key="wbbl",    title="Sixers win by 1 wicket", region="Oceania"),
+    dict(key="plateau", title="Plateau attacks kill 30+", region="Africa"),
+    dict(key="spacex",  title="SpaceX targets NROL-132", region="N America"),
+    dict(key="uefa",    title="8 WWC deciders; 7 spots", region="Europe"),
+    dict(key="chess",   title="Chess rest day; 5.5–3.5", region="Europe"),
+    dict(key="soilday", title="World Soil Day", region="N America"),
+    dict(key="dohaforum", title="Doha Forum opens", region="Asia"),
+    dict(key="quake",   title="M6.1 quake, East Pacific", region="Oceania"),
+    dict(key="f1",      title="Hadjar maiden pole 1:23.956", region="Asia"),
+    dict(key="kzn",     title="KZN 4–6m waves warning", region="Africa"),
+    dict(key="nz",      title="NZ recount confirms Labour", region="Oceania"),
+    dict(key="manutd",  title="Man Utd kick-off moved 16:35", region="Europe"),
+    dict(key="ioc",     title="IOC approves $1.8bn package", region="Asia"),
+    dict(key="fujian",  title="Fujian fire kills 26; toll Sat", region="Asia"),
 ]
 
 # Number strip: true-superscript anchors sit ON the big number (like #1/#2).
@@ -531,7 +544,7 @@ STRIP = [
     dict(num="28TH",   anchor="5",  label="ZAPORIZHZHIA BLACKOUT"),
 ]
 
-DATECHECK = ("F-16 Hormuz crash (4 Dec) · Fujian tunnel fire (4 Dec) · "
+DATECHECK = ("F-16 Hormuz crash (4 Dec) · "
              "Cuba leaflet plane (4 Dec) · Bolton sentenced (4 Dec) · "
              "Sarov blast, 5 dead (4 Dec) · US payrolls −6,000 (4 Dec) · "
              "UN Horn appeal (2 Dec) · Papua toll 64 (4 Dec) · "
@@ -588,15 +601,16 @@ CONTINENTS = {
                   (122, -17), (118, -20)],
 }
 
-# Map pins (heroes 1-3 + cards 4-11), hand-spread for the new box
-# (8, 806, 400, 914): pairwise >=16px (pins are 16px wide).
-PINS = {1: (244, 850), 2: (186, 850), 3: (98, 840), 4: (262, 842),
-        5: (237, 829), 6: (284, 834), 7: (296, 852), 8: (71, 835),
-        9: (270, 826), 10: (276, 856), 11: (134, 868)}
+# Map pins (heroes 1-3 + cards 4-11), re-spread for the new box
+# (8, 815, 400, 901): pairwise >=17px (pins are 16px wide). Scaled from
+# the v7 positions, then nudged (pin 9 moved up-left to clear pins 4/6).
+PINS = {1: (244, 853), 2: (186, 853), 3: (98, 845), 4: (262, 847),
+        5: (237, 836), 6: (284, 840), 7: (296, 855), 8: (71, 841),
+        9: (268, 831), 10: (276, 858), 11: (134, 867)}
 
-CONT_LABELS = [("N AMERICA", 44, 814), ("S AMERICA", 160, 896),
-               ("AFRICA", 228, 884), ("ASIA", 330, 812),
-               ("OCEANIA", 352, 884)]
+CONT_LABELS = [("N AMERICA", 44, 821), ("S AMERICA", 160, 887),
+               ("AFRICA", 228, 877), ("ASIA", 330, 820),
+               ("OCEANIA", 352, 887)]
 
 SCENES = {"gambia": scene_gambia, "forthood": scene_forthood,
           "riyadh": scene_riyadh_hero, "doha": scene_doha,
@@ -610,8 +624,9 @@ def _center(d, y, s, font, fill):
     _text(d, (1024 - _tw(font, s)) / 2, y, s, font, fill)
 
 def total_stories():
-    # card 5 covers TWO stories (Kyiv attack + Ukraine power cuts).
-    return len(HEROES) + len(CARDS) + len(INDEX) + 1
+    # v8: 30 numbered stories (3 heroes + 8 cards + 19 index). The power
+    # cuts inside card 5 are NOT counted separately any more.
+    return len(HEROES) + len(CARDS) + len(INDEX)
 
 def regions_line():
     # Continent = dateline / lead source; global stories follow the lead
@@ -621,7 +636,6 @@ def regions_line():
     counts = {r: 0 for r in order}
     for it in HEROES + CARDS + INDEX:
         counts[it["region"]] += 1
-    counts["Europe"] += 1  # card 5's second story (power cuts) is Europe
     assert sum(counts.values()) == total_stories(), "regions sum != stories"
     return " · ".join("%s %d" % (r.upper(), counts[r]) for r in order)
 
@@ -643,30 +657,31 @@ def wrap_segments(d, s, font, first_w, rest_w):
     return lines
 
 def draw_header(d):
-    """v7 (m5): navy masthead band + big white date (top 1-3 format)."""
-    _rect(d, (0, 0, 1024, 24), NAVY)
-    _center(d, 4, "SATURDAY, 5 DECEMBER 2026", F(SANS_B, 15), WHITE)
-    _center(d, 28, "THE WORLD IN ONE DAY", F(SERIF_B, 46), INK)
-    _center(d, 80, "Riyadh missile downed, 3rd night · Gambia votes · "
+    """v8 P1: masthead hierarchy FLIPPED, like #1/#2 — full-width navy band
+    with small gold caps title on top + GIANT white date below (44px serif
+    bold, cap height 33px measured). Subtitle + story-count line below."""
+    _rect(d, (0, 0, 1024, 92), NAVY)
+    _center(d, 11, "THE WORLD IN ONE DAY", F(SANS_B, 10), GOLD_LT)
+    _center(d, 31, "Saturday 5 December 2026", F(SERIF_B, 44), WHITE)
+    _center(d, 97, "Riyadh missile downed, 3rd night · Gambia votes · "
                     "Fort Hood execution set", F(SERIF_I, 14), INK)
-    _center(d, 96, "%d SOURCED STORIES · 6 CONTINENTS · ALL 5 DEC 2026 · UTC"
+    _center(d, 115, "%d SOURCED STORIES · 6 CONTINENTS · ALL 5 DEC 2026 · UTC"
                     % total_stories(), F(SANS_B, 11), NAVY)
-    _line(d, [(8, 110), (1016, 110)], LINE, 2)
+    _line(d, [(8, 130), (1016, 130)], LINE, 2)
 
 def draw_timeline(d):
-    _rect(d, (8, 116, 1016, 136), NAVY)
+    _rect(d, (8, 135, 1016, 155), NAVY)
     f_lab, f_it = F(SANS_B, 10), F(SANS, 10)
-    _text(d, 16, 121, "THE DAY IN UTC", f_lab, GOLD_LT)
+    _text(d, 16, 140, "THE DAY IN UTC", f_lab, GOLD_LT)
     x = 16 + _tw(f_lab, "THE DAY IN UTC") + 14
-    _text(d, x, 121, TIMELINE, f_it, WHITE)
+    _text(d, x, 140, TIMELINE, f_it, WHITE)
     assert x + _tw(f_it, TIMELINE) <= 1016, "timeline overflows"
 
 def draw_strip(d):
-    """v7: micro-label (m3), numbers 29px, labels at y=177. Six cells;
-    numbers with TRUE superscript anchors on the number. Anchor dropped
-    for a cell if number+anchor would exceed cell-16px."""
-    _line(d, [(8, 138), (1016, 138)], GREY_LT, 1)
-    _text(d, 10, 139, "SATURDAY IN NUMBERS — RED NO. = STORY NO.",
+    """v8: same 6 cells as v7, shifted down to y 157-207. Numbers 29px
+    (hard floor), labels below; TRUE superscript anchors on the number."""
+    _line(d, [(8, 157), (1016, 157)], GREY_LT, 1)
+    _text(d, 10, 158, "SATURDAY IN NUMBERS — RED NO. = STORY NO.",
           F(SANS_B, 7), GREY)
     cw = (1024 - 16) / 6
     f_num, f_lab, f_anc = F(SANS_B, 29), F(SANS_B, 10), F(SANS_B, 12)
@@ -674,27 +689,41 @@ def draw_strip(d):
         x0 = 8 + i * cw
         cx = x0 + cw / 2
         nw = _tw(f_num, cell["num"])
-        _text(d, cx - nw / 2, 148, cell["num"], f_num, INK)
+        _text(d, cx - nw / 2, 167, cell["num"], f_num, INK)
         aw = _tw(f_anc, cell["anchor"])
         if nw + 2 + aw <= cw - 16:
-            _text(d, cx + nw / 2 + 2, 150, cell["anchor"], f_anc, RED)
+            _text(d, cx + nw / 2 + 2, 169, cell["anchor"], f_anc, RED)
         else:
             print("strip: anchor dropped for %r (num %.1f + anchor %.1f > %.1f)"
                   % (cell["num"], nw, aw, cw - 16))
-        _text(d, cx - _tw(f_lab, cell["label"]) / 2, 177, cell["label"],
+        _text(d, cx - _tw(f_lab, cell["label"]) / 2, 196, cell["label"],
               f_lab, GREY)
         if i:
-            _line(d, [(x0, 144), (x0, 184)], GREY_LT, 1)
-    _line(d, [(8, 188), (1016, 188)], GREY_LT, 1)
+            _line(d, [(x0, 163), (x0, 203)], GREY_LT, 1)
+    _line(d, [(8, 207), (1016, 207)], GREY_LT, 1)
 
-def draw_hero(page, d, hh, x, y0=192, w=330, hgt=308):
-    scene_h = 150
+def draw_hero(page, d, hh, x, y0=211, w=330, hgt=300):
+    scene_h = 142
     _scene(page, (x, y0, w, scene_h), SCENES[hh["scene"]])
     _ell(d, (x + 8, y0 + 8, x + 30, y0 + 30), RED)                    # badge
     bf = F(SANS_B, 13)
     _text(d, x + 19 - _tw(bf, hh["badge"]) / 2, y0 + 11, hh["badge"],
           bf, WHITE)
     draw_chip(d, x + 6, y0 + scene_h - 50, hh["chip"], size=28)
+    # v8 P2: second data chip. "topleft" sits right of the badge (top strip
+    # is sky in Riyadh/Gambia); "topcenter" sits above the pediment
+    # (Fort Hood — the only clear strip there). Size 20 (16 for Fort Hood):
+    # a 28px second chip cannot share the 330px scene width with chip1
+    # (measured 190+295px), and 20px/16px still reads at 300px (~6px/5px).
+    if hh.get("chip2"):
+        s2 = hh.get("chip2_size", 20)
+        if hh["chip2_pos"] == "topleft":
+            draw_chip(d, x + 34, y0 + 8, hh["chip2"], size=s2)
+        elif hh["chip2_pos"] == "topcenter":
+            draw_chip(d, x + 108, y0 + 8, hh["chip2"], size=s2)
+        elif hh["chip2_pos"] == "bottomright":
+            draw_chip_right(d, x + w - 6, y0 + scene_h - 44,
+                            hh["chip2"], size=s2)
     _text(d, x + 8, y0 + scene_h + 6, hh["kicker"], F(SANS_B, 10), RED)
     hf = F(SERIF_B, 24)
     hl = fit_strict(d, hh["headline"], hf, w - 16, 2, "hero %d headline"
@@ -720,19 +749,31 @@ def draw_hero(page, d, hh, x, y0=192, w=330, hgt=308):
     draw_pill(d, x + w - 8, y0 + hgt - 15, hh["pill"],
               PILL_COLORS[hh["pill"]])
 
-def draw_card(page, d, cc, x, y0, w=246, hgt=140):
-    scene_h = 48
+def draw_card(page, d, cc, x, y0, w=246, hgt=138):
+    scene_h = 46
     _scene(page, (x, y0, w, scene_h), SCENES[cc["scene"]])
     _ell(d, (x + 5, y0 + 3, x + 23, y0 + 21), GOLD)                   # number
     nf = F(SANS_B, 12)
     ns = str(cc["n"])
     _text(d, x + 14 - _tw(nf, ns) / 2, y0 + 6, ns, nf, NAVY)
     draw_chip(d, x + 6, y0 + 19, cc["chip"], size=13)
-    _text(d, x + 8, y0 + 50, cc["kicker"], F(SANS_B, 10), RED)
+    # v8 P2: second data chip, size 13 (same as chip1). Placement chosen
+    # per scene so it covers sky/background only, never the main subject:
+    # Kyiv top-right (dam wall is below), Bitcoin top-left next to the
+    # badge (coin is top-right), Reko Diq top-center (sky between the
+    # headframe and the truck).
+    if cc.get("chip2"):
+        if cc["chip2_pos"] == "topright":
+            draw_chip_right(d, x + w - 6, y0 + 3, cc["chip2"], size=13)
+        elif cc["chip2_pos"] == "topleft":
+            draw_chip(d, x + 27, y0 + 3, cc["chip2"], size=13)
+        elif cc["chip2_pos"] == "topcenter":
+            draw_chip(d, x + 68, y0 + 3, cc["chip2"], size=13)
+    _text(d, x + 8, y0 + 48, cc["kicker"], F(SANS_B, 10), RED)
     hf = F(SERIF_B, 16)
     hl = fit_strict(d, cc["headline"], hf, w - 16, 2, "card %d headline"
                     % cc["n"])
-    hy = y0 + 61
+    hy = y0 + 59
     for j, ln in enumerate(hl):
         _text(d, x + 8, hy + j * 17, ln, hf, INK)
     bf2 = F(SANS, 11)
@@ -740,11 +781,11 @@ def draw_card(page, d, cc, x, y0, w=246, hgt=140):
     by = hy + len(hl) * 17 + 2
     for j, ln in enumerate(bl):
         _text(d, x + 8, by + j * 13, ln, bf2, INK)
-    assert by + (len(bl) - 1) * 13 + 11 <= y0 + 122, \
+    assert by + (len(bl) - 1) * 13 + 11 <= y0 + 120, \
         "card %d body hits rule" % cc["n"]
-    _line(d, [(x, y0 + 122), (x + w, y0 + 122)], GREY_LT, 1)
-    _text(d, x + 8, y0 + 126, cc["source"], F(SANS, 9), GREY)
-    draw_pill(d, x + w - 8, y0 + 124, cc["pill"], PILL_COLORS[cc["pill"]])
+    _line(d, [(x, y0 + 120), (x + w, y0 + 120)], GREY_LT, 1)
+    _text(d, x + 8, y0 + 124, cc["source"], F(SANS, 9), GREY)
+    draw_pill(d, x + w - 8, y0 + 122, cc["pill"], PILL_COLORS[cc["pill"]])
 
 def _lonlat(lon, lat, box):
     x0, y0, x1, y1 = box
@@ -752,9 +793,9 @@ def _lonlat(lon, lat, box):
             y0 + (90 - lat) / 180 * (y1 - y0))
 
 def draw_map_index(d):
-    _text(d, 8, 796, "WHERE IT HAPPENED", F(SANS_B, 11), NAVY)
-    _text(d, 412, 796, "THE REST OF THE DAY", F(SANS_B, 11), NAVY)
-    box = (8, 806, 400, 914)
+    _text(d, 8, 805, "WHERE IT HAPPENED", F(SANS_B, 11), NAVY)
+    _text(d, 412, 805, "THE REST OF THE DAY", F(SANS_B, 11), NAVY)
+    box = (8, 815, 400, 901)
     _rect(d, box, (222, 232, 238))
     for pts in CONTINENTS.values():
         _poly(d, [_lonlat(lon, lat, box) for lon, lat in pts],
@@ -766,42 +807,46 @@ def draw_map_index(d):
         pf = F(SANS_B, 12)
         ns = str(n)
         _text(d, px - _tw(pf, ns) / 2, py - 6, ns, pf, RED)
-    # index: two columns, one line per item, no wrap; bold red region tag
-    # + number + title + source right after (top 1-3 format, m4).
-    col_x = (412, 716)
+    # index: three columns (7+6+6), one line per item, no wrap; bold red
+    # region tag + number + short title. Per-item sources dropped in v8
+    # (a 200px column cannot hold tag + title + source — measured).
+    col_x = (412, 613, 814)
     f_tag = F(SANS_B, 8)
-    f_num, f_t, f_s = F(SANS_B, 8), F(SANS, 8), F(SANS, 8)
+    f_num, f_t = F(SANS_B, 8), F(SANS, 8)
     for i, it in enumerate(INDEX):
         n = 12 + i
-        col, row = divmod(i, 10)
+        if i < 7:
+            col, row = 0, i
+        elif i < 13:
+            col, row = 1, i - 7
+        else:
+            col, row = 2, i - 13
         x = col_x[col]
-        y = 810 + row * 10.5
+        y = 819 + row * 10.5
         tag = it["region"].upper() + " — "
         _text(d, x, y, tag, f_tag, RED)
         tx = x + _tw(f_tag, tag)
         _text(d, tx, y, "%d." % n, f_num, NAVY)
         tx += _tw(f_num, "%d." % n) + 5
         _text(d, tx, y, it["title"], f_t, INK)
-        sx = tx + _tw(f_t, it["title"]) + 4
-        _text(d, sx, y, "(%s)" % it["source"], f_s, GREY)
-        limit = 712 if col == 0 else 1016
-        assert sx + _tw(f_s, "(%s)" % it["source"]) <= limit, \
+        limit = 612 if col == 0 else (813 if col == 1 else 1016)
+        assert tx + _tw(f_t, it["title"]) <= limit, \
             "index %d overflows col %d" % (n, col)
 
 def draw_footer(d):
-    _rect(d, (8, 916, 1016, 944), NAVY)
+    _rect(d, (8, 907, 1016, 935), NAVY)
     f_lab, f_it = F(SANS_B, 8.5), F(SANS, 8.5)
-    lab = "DATE CHECK — NOT 5 DECEMBER, SO LEFT OUT:"
+    lab = "DATE CHECK — EXCLUDED, NOT 5 DEC:"
     lw = _tw(f_lab, lab)
-    _text(d, 16, 920, lab, f_lab, GOLD_LT)
+    _text(d, 16, 911, lab, f_lab, GOLD_LT)
     # per-item segment wrap (m1): each item whole on one line.
     lines = wrap_segments(d, DATECHECK, f_it, 1016 - 16 - lw - 12, 1016 - 32)
     assert len(lines) <= 2, "DATE CHECK wraps to %d lines" % len(lines)
     for j, ln in enumerate(lines):
-        _text(d, 16 + lw + 12 if j == 0 else 16, 920 + j * 11, ln, f_it, WHITE)
-    _text(d, 8, 948, "DIARY — " + DIARY, F(SANS, 9), GREY)
-    _center(d, 962, regions_line(), F(SANS_B, 11), NAVY)
-    _center(d, 976, SOURCES, F(SANS, 9), GREY)
+        _text(d, 16 + lw + 12 if j == 0 else 16, 911 + j * 11, ln, f_it, WHITE)
+    _text(d, 8, 939, "DIARY — " + DIARY, F(SANS, 9), GREY)
+    _center(d, 953, regions_line(), F(SANS_B, 11), NAVY)
+    _center(d, 967, SOURCES, F(SANS, 9), GREY)
     # legend: coloured dots + labels, centred as one group
     f_leg = F(SANS, 9)
     segs = [("● ", GREEN, "CONFIRMED  "), ("● ", NAVY, "OFFICIAL  "),
@@ -810,9 +855,9 @@ def draw_footer(d):
     total = sum(_tw(f_leg, b + l) for b, _, l in segs)
     x = (1024 - total) / 2
     for bullet, col, lab2 in segs:
-        _text(d, x, 994, bullet, f_leg, col)
+        _text(d, x, 985, bullet, f_leg, col)
         x += _tw(f_leg, bullet)
-        _text(d, x, 994, lab2, f_leg, GREY)
+        _text(d, x, 985, lab2, f_leg, GREY)
         x += _tw(f_leg, lab2)
 
 def build():
@@ -822,10 +867,10 @@ def build():
     draw_timeline(d)
     draw_strip(d)
     for i, hh in enumerate(HEROES):
-        draw_hero(page, d, hh, 8 + i * 339, y0=192)
+        draw_hero(page, d, hh, 8 + i * 339, y0=211)
     for i, cc in enumerate(CARDS):
         row, col = divmod(i, 4)
-        draw_card(page, d, cc, 8 + col * 254, 506 + row * 148)
+        draw_card(page, d, cc, 8 + col * 254, 517 + row * 144)
     draw_map_index(d)
     draw_footer(d)
     small = page.resize((1024, 1024), Image.LANCZOS)
